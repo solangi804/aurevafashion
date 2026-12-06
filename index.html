@@ -6,7 +6,7 @@
     <title>Aureva Fashion | Women's Fashion Online Store</title>
     <meta
       name="description"
-      content="Aureva Fashion - trendy women's dresses, kurtis, abayas and more."
+      content="Aureva Fashion - elegant abayas and modest fashion."
     />
     <!-- ========= POPUNDER (Adsterra) =========
      Adsterra se Popunder ka <script> code yahan paste karein -->
@@ -226,6 +226,62 @@
         background-size: cover;
         background-position: center;
       }
+      .settings-dialog {
+        width: min(460px, calc(100% - 32px));
+        max-height: 90vh;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        color: var(--text);
+        background: var(--card);
+      }
+      .settings-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .settings-panel {
+        display: grid;
+        gap: 14px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 20px;
+      }
+      .settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .settings-head button {
+        border: 0;
+        background: none;
+        color: var(--text);
+        font-size: 24px;
+      }
+      .settings-panel label {
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+      }
+      .settings-panel input[type="url"],
+      .settings-panel input[type="number"],
+      .settings-panel input[type="tel"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .settings-panel .setting-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .settings-panel .setting-toggle input {
+        width: 18px;
+        height: 18px;
+      }
+      .settings-note {
+        color: var(--muted);
+        font-size: 13px;
+      }
       .info {
         padding: 12px;
         display: flex;
@@ -439,13 +495,14 @@
           class="search"
           id="q"
           type="search"
-          placeholder="Search dresses, kurtis, abayas..."
+          placeholder="Search abayas..."
         />
         <div class="hr">
           <button class="cartbtn tg" id="loc" aria-label="Detect location">
             Detect location</button
           ><button class="cartbtn tg" id="theme" aria-label="Toggle theme">
             Dark</button
+          ><button class="cartbtn tg" id="openSettings">Settings</button
           ><button class="cartbtn" id="openCart">
             Cart (<span id="cnt">0</span>)
           </button>
@@ -555,11 +612,51 @@
 </script>
 <script data-cfasync="false" src="https://bicea.org/22/99fcb7c4ab2d64e4cf6cc8866cef834c"></script>
           </div>
+          
         </div>
         <div class="df" id="df"></div>
       </div>
     </div>
     <div class="toast" id="toast"></div>
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form class="settings-panel" id="settingsForm">
+        <div class="settings-head">
+          <h2 id="settingsTitle">Store Settings</h2>
+          <button type="button" id="closeSettings" aria-label="Close settings">
+            &times;
+          </button>
+        </div>
+        <label class="setting-toggle">
+          <input type="checkbox" id="settingsAdsEnabled" />
+          Enable Smart Link on Add to Cart
+        </label>
+        <label>
+          Adsterra Smart Link URL
+          <input
+            type="url"
+            id="settingsSmartLink"
+            placeholder="https://asiafilm.org/4/21e4a6e40d9f6e03e4804ae24aa33cc4"
+          />
+        </label>
+        <label>
+          Cooldown in seconds
+          <input type="number" id="settingsCooldown" min="0" step="1" required />
+        </label>
+        <label>
+          WhatsApp number (with country code)
+          <input
+            type="tel"
+            id="settingsWhatsapp"
+            inputmode="numeric"
+            placeholder="923001234567"
+          />
+        </label>
+        <p class="settings-note">
+          Settings are saved in this browser only. No backend is connected.
+        </p>
+        <button class="btn" type="submit">Save Settings</button>
+      </form>
+    </dialog>
 
     <script>
       /* ================= SETTINGS ================= */
@@ -567,54 +664,14 @@
         whatsapp: "", // e.g. "923001234567" - order WhatsApp par bhi bhejne ke liye
         ads: {
           enabled: true,
-          smartLink: "https://arwf.org/4/9c5ca82299fc3ed1ba650a516f4203bf", // Adsterra Smart Link yahan paste karein
+          smartLink: "https://asiafilm.org/4/21e4a6e40d9f6e03e4804ae24aa33cc4", // Adsterra Smart Link yahan paste karein
           cooldownSeconds: 30, // 0 = har Add to Cart par; 30 = 30 sec me sirf aik dafa
         },
       };
 
       /* ================= PRODUCTS =================
-   img: apni image ka URL/path likhein (e.g. "images/dress1.jpg"); khali ho to emoji dikhega */
+   Add products with an image URL in the img field. */
       var PRODUCTS = [
-        {
-          id: 1,
-          name: "Floral Summer Dress",
-          cat: "Dresses",
-          price: 3499,
-          old: 4499,
-          e: "👗",
-          c: "#f9d5e0",
-          img: "",
-        },
-        {
-          id: 2,
-          name: "Satin Maxi Dress",
-          cat: "Dresses",
-          price: 5299,
-          old: 6500,
-          e: "👗",
-          c: "#e8d5f9",
-          img: "",
-        },
-        {
-          id: 3,
-          name: "Embroidered Lawn Kurti",
-          cat: "Kurtis",
-          price: 2299,
-          old: 2999,
-          e: "👚",
-          c: "#d5f9e4",
-          img: "",
-        },
-        {
-          id: 4,
-          name: "Cotton Printed Kurti",
-          cat: "Kurtis",
-          price: 1799,
-          old: 2299,
-          e: "👚",
-          c: "#fdf0c8",
-          img: "",
-        },
         {
           id: 5,
           name: "Classic Black Abaya",
@@ -623,7 +680,7 @@
           old: 5999,
           e: "🧕",
           c: "#d9d9e3",
-          img: "",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh9g-alEbQJQzYQlyMAbX25E1JtEZ771qQ_EmqgfDewB91LiycQcGBgCYsVI4_k19gWL1a6MJb7Qk1byBpbqcSMPC0Z7ehyphenhyphenlhJa1EyWVLZ8sf83r1qL-1nC11ZjWhu-6ZSEw8vlzLxNywyZfdDu-HAF8aXA1Q7MncgcT4l52mMPiVwwCyKPr01BYVUk1_qY/s1152/Gemini_Generated_Image_m79qa8m79qa8m79q.jpg",
         },
         {
           id: 6,
@@ -633,78 +690,100 @@
           old: 6800,
           e: "🧕",
           c: "#cfe3f5",
-          img: "",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEivMNfz2m6ZN8UWo82Ru59nscSYROiFoudvFbVpmkUxsXEZsrIc7hL1TWS0UvcgxCpMUJ4G1cq1YvwuO8I_1iqxuJJn3TGlKUnOrxk0wluBzxyMHvEBSs9IENZV7grefqIjlDQ5ngJiiVvkTX3MEl_GY5523bufZWmcoCeIgCaUb4eQVIHFxBsEnX9Wsumz/s1152/Gemini_Generated_Image_g1ddgjg1ddgjg1dd.jpg",
         },
         {
-          id: 7,
-          name: "Chiffon Dupatta",
-          cat: "Accessories",
-          price: 999,
-          old: 1399,
-          e: "🧣",
-          c: "#f9e0d5",
-          img: "",
+          id: 13,
+          name: "Floral Pink Abaya",
+          cat: "Abayas",
+          price: 4999,
+          old: 5999,
+          e: "🧕",
+          c: "#f9e0e8",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiDz9D-zBlhd401s_5FuyLpZSxQwkJbDTpdrvCO1w1but5HSHqK-rvSIhedFbjNc1dzZWB_1IjQdjFVnHBd0Ov8aN5NBvqs1Ha5H5n0aoGkHEvLITEhT6p-BoyvMim4oOIA1wvzYsr_BzDn4FNfM6gOWsvfVsoLNai7HElkK9WPh_4_n0cyHg_G_b5XvIuF/s1152/Gemini_Generated_Image_v2be0qv2be0qv2be.jpg",
         },
         {
-          id: 8,
-          name: "Pearl Hand Bag",
-          cat: "Accessories",
-          price: 2799,
-          old: 3499,
-          e: "👜",
-          c: "#f5d5d5",
-          img: "",
+          id: 14,
+          name: "Ivory Embroidered Abaya",
+          cat: "Abayas",
+          price: 4999,
+          old: 5999,
+          e: "🧕",
+          c: "#f5f0e6",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiIuEnBffY9WhZMdSnp8Vb7bHQ3TjMyZmX_-sp6pKUlwfaJJtoI9g5T8h8SREfoYuC9eAxvwLB7mkn_H2nRnA8aJmGslJG5vsw6FXXnDw8LhbEL6b8ZP6iRT7mnyB57xkvrph7PStU6LrcKo_hyphenhyphen6B490GMyDh7Q6hTzza1EExtiMLYq4M9Ml6OwjyweFqrG/s1408/Gemini_Generated_Image_ob90z9ob90z9ob90.jpg",
         },
         {
-          id: 9,
-          name: "Pearl Drop Earrings",
-          cat: "Accessories",
-          price: 699,
-          old: 999,
-          e: "💎",
-          c: "#e0f0f9",
-          img: "",
+          id: 15,
+          name: "Burgundy Velvet Abaya",
+          cat: "Abayas",
+          price: 5599,
+          old: 6800,
+          e: "🧕",
+          c: "#4b182c",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjmxy1QCeX16D4iOBBZsUzA6820AxtfEjo_G660JQqRUw-R4MBWvA3cAl8jRFGYkEkrpKQAdurrpRy7_Am7sVLgL7e8bAFV9jt14v3UzIxTzadgRY9IsOtfql4m8l4NY2vzN_IiAO6ebSMVraXqYR-f_D5_ML8k-MYZQmoLszvkPeABAOvA5C3NYlFXmWRJ/s1152/Gemini_Generated_Image_20tnns20tnns20tn.jpg",
         },
         {
-          id: 10,
-          name: "Silk Co-ord Set",
-          cat: "Sets",
+          id: 16,
+          name: "Emerald Velvet Abaya",
+          cat: "Abayas",
+          price: 5599,
+          old: 6800,
+          e: "🧕",
+          c: "#145b43",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhxzUHZ4zbLPkSLjVvsXd8hI7RamzotKPiQ-NXIY-wDLtjIK2-pWps9ApxdpyxB7pBKBktAd71oNzixTmIxygnE2em0Q7fQze2UQqrwyfc4LHyhLAaYl6X2nA2XKUUq9_Xmt9KkmWaiJ6KO9nkPOckqOZfkF-Rsoq-7-8Z9bYJLnyI6eMJnoLJj-dHrHJ4Z/s1376/Gemini_Generated_Image_mqjfb3mqjfb3mqjf.jpg",
+        },
+        {
+          id: 17,
+          name: "Cream Embroidered Open Abaya",
+          cat: "Abayas",
+          price: 5599,
+          old: 6800,
+          e: "🧕",
+          c: "#eee2cf",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjYlGJZ48zJ1uCnEz5a26p9ghGP_M7rF9hxLVOcwvu5MLutCUbpXwb-OJqUGHwzijN28-B9Ff9J-ciL9rP0JfE8EdpV0f02TckhXDJFjgrJagtai3jlf3zuHQpj8y3IwTztdKHXkPMjK0vn4IhRybCbo1R2GTZIHHlsy5vKd4-mJutI_KRKjqbkzbEDsM5R/s1120/1796370238244.jpg",
+        },
+        {
+          id: 18,
+          name: "Emerald Satin Abaya",
+          cat: "Abayas",
+          price: 5599,
+          old: 6800,
+          e: "🧕",
+          c: "#12604d",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi2lOVVwlzKr7GEG4CRviAA2qubUEgLZODNqnnBhJU_wbzHDDJdJFc_7FDJXo7_exw0gQDS_rpaIYKWM8TMKJa9LQjO3hnEc7LToatnjRkAQHJruYYlgpgOtmT3PTiIvwXaooDQPjHt-AbaCc18FejzfuusmXZmktcxh96txl-IzsnbF0UNbYWLQs83L5Yz/s1120/1796370454892.jpg",
+        },
+        {
+          id: 19,
+          name: "Ivory Floral Embroidered Abaya",
+          cat: "Abayas",
+          price: 4999,
+          old: 5999,
+          e: "🧕",
+          c: "#f5f0e6",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhSLvnJ-gXUX_s_SBHsNg7OEY_llUsYr5PnhVbXNMXonRP3Xj0VaYZM_7G9HiDlexaJjVr60siCtwwSETbwVysqW_B8pSv2hUnEK8n0REeotzn9CA1PvsAW1FhJG-F8Ndi5n7Vcrh0U3Ox0opggIco-vdXGza1DtmeXP8t0AZ-7jHgRxxJMPtMl1FUDaOLM/s1120/1796371560346.jpg",
+        },
+        {
+          id: 20,
+          name: "Navy Blue Formal Abaya",
+          cat: "Abayas",
           price: 6299,
           old: 7499,
-          e: "👘",
-          c: "#f9d5ee",
-          img: "",
+          e: "🧕",
+          c: "#17223e",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjmdHopQyoQPwPU6uUjekxHAl5QdAHkE-MftLgjHU4RLRTOlw7GS9fQSpP-X2yvlqnfqBqHri22p7NZgDXIYEBiCiWJWDuyyE8a0u7jUVq891NDWXsvdNeGPrkecw93x0du8vlvUMqA1B0tDRu7g0n8t1mGZl8TYbktT8jS_sOW6SPqICuPrx0nTuIgn5Vr/s1120/1796372007761.jpg",
         },
         {
-          id: 11,
-          name: "Linen Co-ord Set",
-          cat: "Sets",
-          price: 4799,
-          old: 5599,
-          e: "👘",
-          c: "#e4f9d5",
-          img: "",
-        },
-        {
-          id: 12,
-          name: "Casual Palazzo Pants",
-          cat: "Bottoms",
-          price: 1599,
-          old: 1999,
-          e: "👖",
-          c: "#d5e8f9",
-          img: "",
+          id: 21,
+          name: "Black Embroidered Open Abaya",
+          cat: "Abayas",
+          price: 5599,
+          old: 6800,
+          e: "🧕",
+          c: "#22201d",
+          img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnmuaax54u7ocjkPCVqr_krdwVYGVTPoQio2_j9fHYHg1kVU9z7-ShC3fABzJ5202VGQc_3WLvSw67mJy7-0mMa69ufRZr8lePeik8mLaqlxAWY_V1VXoX1ZpF-oBI8yWbq13Ov2fnWDm4BQ3-haALLX52KKeLfP7GZz8cITscBGXAB8QbKVILIn5nop1K/s1308/f18c6b4f4324453db226685592236357.jpg",
         },
       ];
-      var CATS = [
-        "All",
-        "Dresses",
-        "Kurtis",
-        "Abayas",
-        "Sets",
-        "Bottoms",
-        "Accessories",
-      ];
+      var CATS = ["All", "Abayas"];
 
       /* ================= HELPERS ================= */
       var $ = function (id) {
@@ -780,7 +859,19 @@
       };
       var cat = "All",
         term = "";
-      var cart = load("aureva_cart", []);
+      var storedCart = load("aureva_cart", []);
+      var cart = Array.isArray(storedCart)
+        ? storedCart.filter(function (item) {
+            return (
+              item &&
+              PRODUCTS.some(function (product) {
+                return product.id === item.id;
+              })
+            );
+          })
+        : [];
+      if (!Array.isArray(storedCart) || cart.length !== storedCart.length)
+        save("aureva_cart", cart);
       var step = "cart",
         lastAd = 0;
 
@@ -796,6 +887,23 @@
           localStorage.setItem(k, JSON.stringify(v));
         } catch (e) {}
       }
+      function restoreSettings() {
+        var stored = load("aureva_settings", null);
+        if (!stored || typeof stored !== "object") return;
+        if (typeof stored.whatsapp === "string")
+          CONFIG.whatsapp = stored.whatsapp;
+        if (!stored.ads || typeof stored.ads !== "object") return;
+        if (typeof stored.ads.enabled === "boolean")
+          CONFIG.ads.enabled = stored.ads.enabled;
+        if (typeof stored.ads.smartLink === "string")
+          CONFIG.ads.smartLink = stored.ads.smartLink;
+        if (
+          Number.isInteger(stored.ads.cooldownSeconds) &&
+          stored.ads.cooldownSeconds >= 0
+        )
+          CONFIG.ads.cooldownSeconds = stored.ads.cooldownSeconds;
+      }
+      restoreSettings();
       function bg(p) {
         return p.img
           ? "background-image:url('" + p.img + "')"
@@ -825,16 +933,27 @@
       /* ================= ADS: smart link on Add to Cart ================= */
       function fireSmartLink() {
         var a = CONFIG.ads;
-        if (
-          !a.enabled ||
-          !a.smartLink ||
-          a.smartLink.indexOf("https://arwf.org/4/9c5ca82299fc3ed1ba650a516f4203bf") > -1
-        )
+        if (!a.enabled || !a.smartLink) return;
+        var target;
+        try {
+          target = new URL(a.smartLink);
+        } catch (e) {
+          toast("Smart Link URL is invalid");
           return;
+        }
+        if (target.protocol !== "http:" && target.protocol !== "https:") {
+          toast("Smart Link must use http or https");
+          return;
+        }
         var now = Date.now();
         if (now - lastAd < a.cooldownSeconds * 1000) return;
+        var popup = window.open(target.href, "_blank");
+        if (!popup) {
+          toast("Smart Link was blocked. Allow pop-ups in your browser.");
+          return;
+        }
+        popup.opener = null;
         lastAd = now;
-        window.open(a.smartLink, "_blank");
       }
 
       /* ================= SHOP ================= */
@@ -1151,6 +1270,15 @@
           );
         if (t.id === "loc") return detectLocation();
         if (t.id === "openCart") return openCart("cart");
+        if (t.id === "openSettings") {
+          $("settingsAdsEnabled").checked = CONFIG.ads.enabled;
+          $("settingsSmartLink").value = CONFIG.ads.smartLink;
+          $("settingsCooldown").value = CONFIG.ads.cooldownSeconds;
+          $("settingsWhatsapp").value = CONFIG.whatsapp;
+          $("settingsDialog").showModal();
+          return;
+        }
+        if (t.id === "closeSettings") return $("settingsDialog").close();
         if (t.id === "close" || t.id === "ov" || t.id === "shop")
           return $("ov").classList.remove("show");
         if (t.id === "go") {
@@ -1180,6 +1308,56 @@
         save("aureva_cart", cart);
         updateCount();
         drawer();
+      });
+      $("settingsForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var smartLink = $("settingsSmartLink").value.trim();
+        var cooldownSeconds = Number($("settingsCooldown").value);
+        var whatsappInput = $("settingsWhatsapp").value.trim();
+        var whatsapp = whatsappInput.replace(/\D/g, "");
+        if (!Number.isInteger(cooldownSeconds) || cooldownSeconds < 0) {
+          toast("Cooldown must be a whole number of 0 or more");
+          return;
+        }
+        if (whatsappInput && !/^\d{10,15}$/.test(whatsapp)) {
+          toast("Enter a WhatsApp number with country code");
+          return;
+        }
+        if (smartLink) {
+          var parsedLink;
+          try {
+            parsedLink = new URL(smartLink);
+          } catch (e) {
+            toast("Enter a valid Smart Link URL");
+            return;
+          }
+          if (
+            parsedLink.protocol !== "http:" &&
+            parsedLink.protocol !== "https:"
+          ) {
+            toast("Smart Link must use http or https");
+            return;
+          }
+        }
+        CONFIG.whatsapp = whatsapp;
+        CONFIG.ads.enabled = $("settingsAdsEnabled").checked;
+        CONFIG.ads.smartLink = smartLink;
+        CONFIG.ads.cooldownSeconds = cooldownSeconds;
+        try {
+          localStorage.setItem(
+            "aureva_settings",
+            JSON.stringify({
+              whatsapp: CONFIG.whatsapp,
+              ads: CONFIG.ads,
+            }),
+          );
+        } catch (e) {
+          $("settingsDialog").close();
+          toast("Settings apply now, but could not be saved in this browser");
+          return;
+        }
+        $("settingsDialog").close();
+        toast("Settings saved in this browser");
       });
       $("q").addEventListener("input", function () {
         term = this.value.toLowerCase().trim();
